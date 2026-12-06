@@ -1,0 +1,1455 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revisão OPP</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f2f5fa;
+            color: #263247;
+            min-height: 100vh;
+            padding: 25px 15px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        h1, h2, h3 {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            color: #315b96;
+            font-size: 32px;
+        }
+
+        h2 {
+            color: #315b96;
+            font-size: 25px;
+        }
+
+        h3 {
+            color: #315b96;
+            font-size: 20px;
+        }
+
+        p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .centralizado {
+            text-align: center;
+        }
+
+        .descricao {
+            text-align: center;
+            color: #5e6b7e;
+            margin-bottom: 25px;
+        }
+
+        .campo-grupo {
+            margin: 25px auto;
+            max-width: 400px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd3df;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 13px 22px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.65;
+        }
+
+        .botao-principal {
+            background: #315b96;
+            color: white;
+        }
+
+        .botao-principal:hover {
+            background: #244675;
+        }
+
+        .botao-secundario {
+            background: #e5ebf4;
+            color: #315b96;
+        }
+
+        .botao-secundario:hover {
+            background: #d5dfed;
+        }
+
+        .botoes {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .tela {
+            display: none;
+        }
+
+        .tela.ativa {
+            display: block;
+        }
+
+        .identificacao {
+            text-align: center;
+            color: #6b7789;
+            margin-bottom: 20px;
+        }
+
+        .progresso {
+            text-align: center;
+            font-weight: bold;
+            color: #315b96;
+            margin-bottom: 20px;
+        }
+
+        .palavra-area {
+            background: #f4f7fb;
+            border: 1px solid #dce4ef;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .palavra {
+            font-size: 30px;
+            font-weight: bold;
+            color: #263f65;
+            margin-bottom: 10px;
+        }
+
+        .orientacao {
+            color: #66758a;
+            font-size: 15px;
+        }
+
+        .silabas {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .silaba {
+            background: #e8eef8;
+            color: #315b96;
+            border: 2px solid #c8d6ea;
+            min-width: 65px;
+            padding: 15px 18px;
+            font-size: 21px;
+        }
+
+        .silaba:hover {
+            background: #d6e3f5;
+        }
+
+        .silaba.selecionada {
+            background: #315b96;
+            color: white;
+            border-color: #315b96;
+        }
+
+        .mensagem {
+            text-align: center;
+            font-weight: bold;
+            margin: 18px 0;
+            min-height: 24px;
+        }
+
+        .mensagem.erro {
+            color: #b43b3b;
+        }
+
+        .mensagem.sucesso {
+            color: #26734a;
+        }
+
+        .resultado-item {
+            background: #f4f7fb;
+            border: 1px solid #dce4ef;
+            border-radius: 10px;
+            padding: 16px;
+            margin: 12px 0;
+        }
+
+        .resultado-item p {
+            margin: 5px 0;
+        }
+
+        .silaba-tonica {
+            color: #315b96;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        .classificacao {
+            font-weight: bold;
+            color: #315b96;
+        }
+
+        .revisao-card {
+            background: #f4f7fb;
+            border-left: 5px solid #315b96;
+            padding: 18px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .revisao-card h3 {
+            text-align: left;
+            margin-bottom: 8px;
+        }
+
+        .revisao-card p {
+            margin-bottom: 0;
+        }
+
+        .destaque {
+            font-weight: bold;
+            color: #315b96;
+        }
+
+        .memoria-instrucao {
+            text-align: center;
+            color: #66758a;
+            margin-bottom: 22px;
+        }
+
+        .memoria-progresso {
+            text-align: center;
+            font-weight: bold;
+            color: #315b96;
+            margin-bottom: 20px;
+        }
+
+        .tabuleiro {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 25px auto;
+        }
+
+        .carta {
+            min-height: 105px;
+            padding: 10px;
+            background: #315b96;
+            color: white;
+            border: 3px solid #315b96;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        .carta:hover:not(:disabled) {
+            background: #244675;
+        }
+
+        .carta.revelada {
+            background: #e8eef8;
+            color: #263247;
+            border-color: #9db4d5;
+        }
+
+        .carta.encontrada {
+            background: #e2f2e8;
+            color: #26734a;
+            border-color: #9bc9aa;
+            cursor: default;
+        }
+
+        .fim-memoria {
+            text-align: center;
+            background: #f4f7fb;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 25px;
+        }
+
+        .oculto {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 22px 16px;
+            }
+
+            h1 {
+                font-size: 27px;
+            }
+
+            .tabuleiro {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 7px;
+            }
+
+            .carta {
+                min-height: 82px;
+                padding: 6px;
+                font-size: 14px;
+            }
+
+            .silaba {
+                min-width: 55px;
+                padding: 12px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- TELA INICIAL -->
+    <section id="inicio" class="tela ativa">
+
+        <h1>Revisão OPP</h1>
+
+        <p class="descricao">
+            Uma atividade para revisar sílabas tônicas e a classificação
+            das palavras em oxítonas, paroxítonas e proparoxítonas.
+        </p>
+
+        <div class="campo-grupo">
+            <label for="nomeGrupo">Nome do grupo (opcional):</label>
+            <input
+                type="text"
+                id="nomeGrupo"
+                placeholder="Digite o nome do grupo"
+            >
+        </div>
+
+        <div class="revisao-card">
+            <h3>Como funciona?</h3>
+            <p>
+                Primeiro, vocês deverão identificar a sílaba tônica de
+                diferentes palavras. Depois, será possível conferir os
+                resultados e revisar o conteúdo.
+            </p>
+            <p>
+                Ao final, vocês participarão de um jogo da memória que
+                relaciona palavras, classificações gramaticais e
+                associações de significado.
+            </p>
+        </div>
+
+        <div class="botoes">
+            <button class="botao-principal" onclick="iniciarAtividade()">
+                Começar atividade
+            </button>
+        </div>
+
+    </section>
+
+
+    <!-- TELA DA ATIVIDADE -->
+    <section id="atividade" class="tela">
+
+        <h2 id="tituloEtapa">Etapa 1</h2>
+
+        <p id="identificacaoGrupo" class="identificacao"></p>
+
+        <p class="descricao" id="descricaoEtapa"></p>
+
+        <div class="progresso" id="progressoPalavras"></div>
+
+        <div class="palavra-area">
+
+            <p class="orientacao">
+                Identifique a sílaba tônica da palavra:
+            </p>
+
+            <div class="palavra" id="palavraAtual"></div>
+
+            <p class="orientacao">
+                Clique na sílaba que recebe a maior intensidade na pronúncia.
+            </p>
+
+        </div>
+
+        <div class="silabas" id="opcoesSilabas"></div>
+
+        <div id="mensagemAtividade" class="mensagem"></div>
+
+        <div class="botoes">
+
+            <button
+                id="botaoConfirmar"
+                class="botao-principal"
+                onclick="confirmarResposta()"
+            >
+                Confirmar resposta
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- TELA DE RESULTADOS -->
+    <section id="resultados" class="tela">
+
+        <h2 id="tituloResultados">Resultado da etapa</h2>
+
+        <p class="descricao">
+            Confira as palavras, suas sílabas tônicas e classificações.
+        </p>
+
+        <div id="listaResultados"></div>
+
+        <div class="botoes">
+            <button
+                class="botao-principal"
+                onclick="irParaRevisao()"
+            >
+                Continuar
+            </button>
+        </div>
+
+    </section>
+
+
+    <!-- TELA DE REVISÃO -->
+    <section id="revisao" class="tela">
+
+        <h2>Vamos revisar?</h2>
+
+        <p class="descricao">
+            Relembre como identificar e classificar as palavras.
+        </p>
+
+        <div class="revisao-card">
+            <h3>Oxítonas</h3>
+            <p>
+                São palavras cuja <span class="destaque">última sílaba</span>
+                é a sílaba tônica.
+            </p>
+            <p>Exemplos: café, sofá e papel.</p>
+        </div>
+
+        <div class="revisao-card">
+            <h3>Paroxítonas</h3>
+            <p>
+                São palavras cuja
+                <span class="destaque">penúltima sílaba</span>
+                é a sílaba tônica.
+            </p>
+            <p>Exemplos: fácil, lápis e abelha.</p>
+        </div>
+
+        <div class="revisao-card">
+            <h3>Proparoxítonas</h3>
+            <p>
+                São palavras cuja
+                <span class="destaque">antepenúltima sílaba</span>
+                é a sílaba tônica.
+            </p>
+            <p>Exemplos: música, lâmpada e matemática.</p>
+        </div>
+
+        <div id="dicaSemAcento" class="revisao-card">
+            <h3>Como identificar a sílaba tônica?</h3>
+            <p>
+                Nem todas as palavras possuem acento gráfico, mas todas
+                possuem uma sílaba tônica.
+            </p>
+            <p>
+                Para identificá-la, pronuncie a palavra naturalmente e
+                preste atenção à sílaba que recebe maior força na fala.
+            </p>
+            <p>
+                Por exemplo: em <span class="destaque">igreja</span>,
+                a sílaba mais forte é "gre". Portanto, é uma paroxítona.
+            </p>
+        </div>
+
+        <div class="revisao-card">
+            <h3>Uma informação importante</h3>
+            <p>
+                Todas as palavras proparoxítonas recebem acento gráfico.
+                Já as oxítonas e paroxítonas seguem regras específicas
+                de acentuação.
+            </p>
+        </div>
+
+        <div class="botoes">
+            <button
+                class="botao-principal"
+                onclick="avancarEtapa()"
+                id="botaoAvancar"
+            >
+                Continuar
+            </button>
+        </div>
+
+    </section>
+
+
+    <!-- TELA DO JOGO DA MEMÓRIA -->
+    <section id="memoria" class="tela">
+
+        <h2>Jogo da Memória</h2>
+
+        <p class="memoria-instrucao">
+            Encontre os pares correspondentes!
+            Algumas cartas relacionam palavras às suas classificações
+            gramaticais. Outras apresentam associações de significado.
+        </p>
+
+        <div class="memoria-progresso" id="progressoMemoria">
+            Pares encontrados: 0 de 14
+        </div>
+
+        <div id="tabuleiro" class="tabuleiro"></div>
+
+        <div id="mensagemMemoria" class="mensagem"></div>
+
+        <div id="fimMemoria" class="fim-memoria oculto">
+
+            <h3>Atividade concluída!</h3>
+
+            <p>
+                Vocês encontraram todos os pares!
+            </p>
+
+            <p>
+                Agora é hora de relembrar o que foi estudado e conversar
+                sobre as classificações das palavras.
+            </p>
+
+            <div class="botoes">
+                <button
+                    class="botao-principal"
+                    onclick="mostrarConclusao()"
+                >
+                    Finalizar atividade
+                </button>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- TELA FINAL -->
+    <section id="conclusao" class="tela">
+
+        <h1>Revisão OPP</h1>
+
+        <h2>Atividade finalizada!</h2>
+
+        <p class="descricao">
+            Vocês concluíram todas as etapas da atividade.
+        </p>
+
+        <div class="revisao-card">
+            <h3>O que foi revisado?</h3>
+
+            <p>
+                - Identificação da sílaba tônica.
+            </p>
+
+            <p>
+                - Classificação das palavras em oxítonas, paroxítonas
+                e proparoxítonas.
+            </p>
+
+            <p>
+                - Diferença entre acento gráfico e sílaba tônica.
+            </p>
+
+            <p>
+                - Reconhecimento das classificações em diferentes palavras.
+            </p>
+        </div>
+
+        <p class="centralizado">
+            Parabéns pela participação!
+        </p>
+
+        <div class="botoes">
+            <button
+                class="botao-principal"
+                onclick="location.reload()"
+            >
+                Reiniciar atividade
+            </button>
+        </div>
+
+    </section>
+
+</div>
+
+
+<script>
+
+    // ==========================================
+    // DADOS DAS ETAPAS
+    // ==========================================
+
+    const etapas = [
+
+        {
+            titulo: "Etapa 1 - Palavras com acento gráfico",
+
+            descricao:
+                "Observe as palavras e identifique a sílaba tônica de cada uma.",
+
+            palavras: [
+
+                {
+                    palavra: "café",
+                    silabas: ["ca", "fé"],
+                    tonica: 1
+                },
+
+                {
+                    palavra: "sofá",
+                    silabas: ["so", "fá"],
+                    tonica: 1
+                },
+
+                {
+                    palavra: "fácil",
+                    silabas: ["fá", "cil"],
+                    tonica: 0
+                },
+
+                {
+                    palavra: "lápis",
+                    silabas: ["lá", "pis"],
+                    tonica: 0
+                },
+
+                {
+                    palavra: "música",
+                    silabas: ["mú", "si", "ca"],
+                    tonica: 0
+                }
+
+            ]
+        },
+
+        {
+            titulo: "Etapa 2 - Palavras sem acento gráfico",
+
+            descricao:
+                "Agora, identifique a sílaba tônica de palavras que não possuem acento gráfico.",
+
+            palavras: [
+
+                {
+                    palavra: "igreja",
+                    silabas: ["i", "gre", "ja"],
+                    tonica: 1
+                },
+
+                {
+                    palavra: "carta",
+                    silabas: ["car", "ta"],
+                    tonica: 0
+                },
+
+                {
+                    palavra: "baralho",
+                    silabas: ["ba", "ra", "lho"],
+                    tonica: 1
+                },
+
+                {
+                    palavra: "abelha",
+                    silabas: ["a", "be", "lha"],
+                    tonica: 1
+                },
+
+                {
+                    palavra: "janela",
+                    silabas: ["ja", "ne", "la"],
+                    tonica: 1
+                },
+
+                {
+                    palavra: "computador",
+                    silabas: ["com", "pu", "ta", "dor"],
+                    tonica: 3
+                },
+
+                {
+                    palavra: "papel",
+                    silabas: ["pa", "pel"],
+                    tonica: 1
+                },
+
+                {
+                    palavra: "telefone",
+                    silabas: ["te", "le", "fo", "ne"],
+                    tonica: 2
+                },
+
+                {
+                    palavra: "sapato",
+                    silabas: ["sa", "pa", "to"],
+                    tonica: 1
+                },
+
+                {
+                    palavra: "escola",
+                    silabas: ["es", "co", "la"],
+                    tonica: 1
+                }
+
+            ]
+        }
+
+    ];
+
+
+    // ==========================================
+    // VARIÁVEIS DA ATIVIDADE
+    // ==========================================
+
+    let etapaAtual = 0;
+    let indicePalavra = 0;
+    let silabaSelecionada = null;
+    let respostasEtapa = [];
+    let nomeGrupo = "";
+
+
+    // ==========================================
+    // CONTROLE DAS TELAS
+    // ==========================================
+
+    function mostrarTela(id) {
+
+        document.querySelectorAll(".tela").forEach(tela => {
+            tela.classList.remove("ativa");
+        });
+
+        document.getElementById(id).classList.add("ativa");
+
+    }
+
+
+    // ==========================================
+    // INÍCIO DA ATIVIDADE
+    // ==========================================
+
+    function iniciarAtividade() {
+
+        nomeGrupo = document
+            .getElementById("nomeGrupo")
+            .value
+            .trim();
+
+        iniciarEtapa(0);
+
+    }
+
+
+    // ==========================================
+    // INICIAR UMA ETAPA
+    // ==========================================
+
+    function iniciarEtapa(numeroEtapa) {
+
+        etapaAtual = numeroEtapa;
+        indicePalavra = 0;
+        respostasEtapa = [];
+
+        document.getElementById("tituloEtapa").textContent =
+            etapas[etapaAtual].titulo;
+
+        document.getElementById("descricaoEtapa").textContent =
+            etapas[etapaAtual].descricao;
+
+        document.getElementById("identificacaoGrupo").textContent =
+            nomeGrupo ? "Grupo: " + nomeGrupo : "";
+
+        mostrarTela("atividade");
+
+        carregarPalavra();
+
+    }
+
+
+    // ==========================================
+    // CARREGAR PALAVRA
+    // ==========================================
+
+    function carregarPalavra() {
+
+        const palavraAtual = etapas[etapaAtual].palavras[indicePalavra];
+
+        silabaSelecionada = null;
+
+        document.getElementById("progressoPalavras").textContent =
+            "Palavra " + (indicePalavra + 1) +
+            " de " + etapas[etapaAtual].palavras.length;
+
+        document.getElementById("palavraAtual").textContent =
+            palavraAtual.palavra;
+
+        document.getElementById("mensagemAtividade").textContent = "";
+
+        document.getElementById("mensagemAtividade").className = "mensagem";
+
+        document.getElementById("botaoConfirmar").disabled = false;
+
+        const areaSilabas = document.getElementById("opcoesSilabas");
+
+        areaSilabas.innerHTML = "";
+
+        palavraAtual.silabas.forEach((silaba, indice) => {
+
+            const botao = document.createElement("button");
+
+            botao.textContent = silaba;
+
+            botao.className = "silaba";
+
+            botao.onclick = () => selecionarSilaba(indice);
+
+            areaSilabas.appendChild(botao);
+
+        });
+
+    }
+
+
+    // ==========================================
+    // SELECIONAR SÍLABA
+    // ==========================================
+
+    function selecionarSilaba(indice) {
+
+        silabaSelecionada = indice;
+
+        const botoes = document.querySelectorAll(".silaba");
+
+        botoes.forEach((botao, i) => {
+
+            botao.classList.toggle(
+                "selecionada",
+                i === indice
+            );
+
+        });
+
+    }
+
+
+    // ==========================================
+    // CONFIRMAR RESPOSTA
+    // ==========================================
+
+    function confirmarResposta() {
+
+        if (silabaSelecionada === null) {
+
+            document.getElementById("mensagemAtividade").textContent =
+                "Selecione uma sílaba antes de confirmar.";
+
+            document.getElementById("mensagemAtividade").className =
+                "mensagem erro";
+
+            return;
+
+        }
+
+        const palavraAtual =
+            etapas[etapaAtual].palavras[indicePalavra];
+
+        if (silabaSelecionada === palavraAtual.tonica) {
+
+            respostasEtapa.push({
+                palavra: palavraAtual,
+                acertou: true
+            });
+
+            document.getElementById("mensagemAtividade").textContent =
+                "Resposta correta!";
+
+            document.getElementById("mensagemAtividade").className =
+                "mensagem sucesso";
+
+            document.getElementById("botaoConfirmar").disabled = true;
+
+            setTimeout(() => {
+
+                indicePalavra++;
+
+                if (
+                    indicePalavra <
+                    etapas[etapaAtual].palavras.length
+                ) {
+
+                    carregarPalavra();
+
+                } else {
+
+                    mostrarResultados();
+
+                }
+
+            }, 900);
+
+        } else {
+
+            document.getElementById("mensagemAtividade").textContent =
+                "Resultado incorreto. Conversem novamente e tentem outra vez.";
+
+            document.getElementById("mensagemAtividade").className =
+                "mensagem erro";
+
+        }
+
+    }
+
+
+    // ==========================================
+    // CLASSIFICAÇÃO DAS PALAVRAS
+    // ==========================================
+
+    function classificarPalavra(palavra) {
+
+        const quantidadeSilabas = palavra.silabas.length;
+
+        const posicaoTonica = palavra.tonica;
+
+        if (posicaoTonica === quantidadeSilabas - 1) {
+
+            return "Oxítona";
+
+        }
+
+        if (posicaoTonica === quantidadeSilabas - 2) {
+
+            return "Paroxítona";
+
+        }
+
+        return "Proparoxítona";
+
+    }
+
+
+    // ==========================================
+    // MOSTRAR RESULTADOS
+    // ==========================================
+
+    function mostrarResultados() {
+
+        const lista = document.getElementById("listaResultados");
+
+        lista.innerHTML = "";
+
+        document.getElementById("tituloResultados").textContent =
+            "Resultado da " + (etapaAtual + 1) + "ª etapa";
+
+        respostasEtapa.forEach(resposta => {
+
+            const palavra = resposta.palavra;
+
+            const silabasFormatadas = palavra.silabas.map(
+                (silaba, indice) => {
+
+                    if (indice === palavra.tonica) {
+
+                        return '<span class="silaba-tonica">' +
+                            silaba +
+                            '</span>';
+
+                    }
+
+                    return silaba;
+
+                }
+            ).join("-");
+
+            const item = document.createElement("div");
+
+            item.className = "resultado-item";
+
+            item.innerHTML = `
+                <p><strong>Palavra:</strong> ${palavra.palavra}</p>
+
+                <p>
+                    <strong>Separação silábica:</strong>
+                    ${silabasFormatadas}
+                </p>
+
+                <p>
+                    <strong>Classificação:</strong>
+                    <span class="classificacao">
+                        ${classificarPalavra(palavra)}
+                    </span>
+                </p>
+            `;
+
+            lista.appendChild(item);
+
+        });
+
+        mostrarTela("resultados");
+
+    }
+
+
+    // ==========================================
+    // IR PARA A REVISÃO
+    // ==========================================
+
+    function irParaRevisao() {
+
+        const dica = document.getElementById("dicaSemAcento");
+
+        if (etapaAtual === 0) {
+
+            dica.classList.add("oculto");
+
+        } else {
+
+            dica.classList.remove("oculto");
+
+        }
+
+        document.getElementById("botaoAvancar").textContent =
+            etapaAtual === 0
+                ? "Ir para a próxima etapa"
+                : "Ir para o jogo da memória";
+
+        mostrarTela("revisao");
+
+    }
+
+
+    // ==========================================
+    // AVANÇAR ENTRE ETAPAS
+    // ==========================================
+
+    function avancarEtapa() {
+
+        if (etapaAtual === 0) {
+
+            iniciarEtapa(1);
+
+        } else {
+
+            iniciarMemoria();
+
+        }
+
+    }
+
+
+    // ==========================================
+    // JOGO DA MEMÓRIA
+    // ==========================================
+
+    const pares = [
+
+        // CLASSIFICAÇÃO GRAMATICAL
+
+        {
+            a: "Abelha",
+            b: "Paroxítona",
+            chave: "abelha",
+            tipo: "classificacao"
+        },
+
+        {
+            a: "Café",
+            b: "Oxítona",
+            chave: "cafe",
+            tipo: "classificacao"
+        },
+
+        {
+            a: "Música",
+            b: "Proparoxítona",
+            chave: "musica",
+            tipo: "classificacao"
+        },
+
+        {
+            a: "Papel",
+            b: "Oxítona",
+            chave: "papel",
+            tipo: "classificacao"
+        },
+
+        {
+            a: "Igreja",
+            b: "Paroxítona",
+            chave: "igreja",
+            tipo: "classificacao"
+        },
+
+        {
+            a: "Computador",
+            b: "Oxítona",
+            chave: "computador",
+            tipo: "classificacao"
+        },
+
+        {
+            a: "Lâmpada",
+            b: "Proparoxítona",
+            chave: "lampada",
+            tipo: "classificacao"
+        },
+
+        {
+            a: "Janela",
+            b: "Paroxítona",
+            chave: "janela",
+            tipo: "classificacao"
+        },
+
+
+        // ASSOCIAÇÕES DE SIGNIFICADO
+
+        {
+            a: "Baralho",
+            b: "Coringa",
+            chave: "baralho",
+            tipo: "associacao"
+        },
+
+        {
+            a: "Bússola",
+            b: "Norte",
+            chave: "bussola",
+            tipo: "associacao"
+        },
+
+        {
+            a: "Relógio",
+            b: "Tempo",
+            chave: "relogio",
+            tipo: "associacao"
+        },
+
+        {
+            a: "Chuva",
+            b: "Arco-íris",
+            chave: "chuva",
+            tipo: "associacao"
+        },
+
+        {
+            a: "Espelho",
+            b: "Reflexo",
+            chave: "espelho",
+            tipo: "associacao"
+        },
+
+        {
+            a: "Pegada",
+            b: "Rastro",
+            chave: "pegada",
+            tipo: "associacao"
+        }
+
+    ];
+
+
+    let cartasSelecionadas = [];
+    let paresEncontrados = 0;
+    let bloqueado = false;
+
+
+    // ==========================================
+    // EMBARALHAR CARTAS
+    // ==========================================
+
+    function embaralhar(array) {
+
+        const copia = [...array];
+
+        for (let i = copia.length - 1; i > 0; i--) {
+
+            const j = Math.floor(Math.random() * (i + 1));
+
+            [copia[i], copia[j]] = [copia[j], copia[i]];
+
+        }
+
+        return copia;
+
+    }
+
+
+    // ==========================================
+    // INICIAR JOGO DA MEMÓRIA
+    // ==========================================
+
+    function iniciarMemoria() {
+
+        cartasSelecionadas = [];
+        paresEncontrados = 0;
+        bloqueado = false;
+
+        document.getElementById("mensagemMemoria").textContent = "";
+
+        document.getElementById("fimMemoria").classList.add("oculto");
+
+        document.getElementById("progressoMemoria").textContent =
+            "Pares encontrados: 0 de 14";
+
+        const cartas = pares.flatMap(par => [
+
+            {
+                chave: par.chave,
+                texto: par.a,
+                tipo: par.tipo === "classificacao"
+                    ? "palavra"
+                    : "associacao",
+                lado: "a"
+            },
+
+            {
+                chave: par.chave,
+                texto: par.b,
+                tipo: par.tipo === "classificacao"
+                    ? "classificacao"
+                    : "associacao",
+                lado: "b"
+            }
+
+        ]);
+
+        const cartasEmbaralhadas = embaralhar(cartas);
+
+        const tabuleiro = document.getElementById("tabuleiro");
+
+        tabuleiro.innerHTML = "";
+
+        cartasEmbaralhadas.forEach(carta => {
+
+            const botao = document.createElement("button");
+
+            botao.className = "carta";
+
+            botao.textContent = "?";
+
+            botao.dataset.chave = carta.chave;
+
+            botao.dataset.tipo = carta.tipo;
+
+            botao.dataset.lado = carta.lado;
+
+            botao.dataset.texto = carta.texto;
+
+            botao.setAttribute("aria-label", "Carta fechada");
+
+            botao.onclick = () => virarCarta(botao);
+
+            tabuleiro.appendChild(botao);
+
+        });
+
+        mostrarTela("memoria");
+
+    }
+
+
+    // ==========================================
+    // VIRAR CARTA
+    // ==========================================
+
+    function virarCarta(carta) {
+
+        if (bloqueado) {
+            return;
+        }
+
+        if (carta.classList.contains("revelada")) {
+            return;
+        }
+
+        if (carta.classList.contains("encontrada")) {
+            return;
+        }
+
+        carta.textContent = carta.dataset.texto;
+
+        carta.classList.add("revelada");
+
+        carta.setAttribute("aria-label", carta.dataset.texto);
+
+        cartasSelecionadas.push(carta);
+
+        if (cartasSelecionadas.length === 2) {
+
+            verificarPar();
+
+        }
+
+    }
+
+
+    // ==========================================
+    // VERIFICAR SE O PAR ESTÁ CORRETO
+    // ==========================================
+
+    function verificarPar() {
+
+        const primeira = cartasSelecionadas[0];
+
+        const segunda = cartasSelecionadas[1];
+
+        const mesmaChave =
+            primeira.dataset.chave === segunda.dataset.chave;
+
+        const classificacaoCorreta =
+            (
+                primeira.dataset.tipo === "palavra" &&
+                segunda.dataset.tipo === "classificacao"
+            ) ||
+            (
+                primeira.dataset.tipo === "classificacao" &&
+                segunda.dataset.tipo === "palavra"
+            );
+
+        const associacaoCorreta =
+            primeira.dataset.tipo === "associacao" &&
+            segunda.dataset.tipo === "associacao" &&
+            primeira.dataset.lado !== segunda.dataset.lado;
+
+        const combinacaoCorreta =
+            mesmaChave &&
+            (classificacaoCorreta || associacaoCorreta);
+
+        if (combinacaoCorreta) {
+
+            primeira.classList.remove("revelada");
+
+            segunda.classList.remove("revelada");
+
+            primeira.classList.add("encontrada");
+
+            segunda.classList.add("encontrada");
+
+            primeira.disabled = true;
+
+            segunda.disabled = true;
+
+            paresEncontrados++;
+
+            document.getElementById("progressoMemoria").textContent =
+                "Pares encontrados: " + paresEncontrados + " de 14";
+
+            cartasSelecionadas = [];
+
+            if (paresEncontrados === pares.length) {
+
+                document.getElementById("fimMemoria").classList.remove("oculto");
+
+            }
+
+        } else {
+
+            bloqueado = true;
+
+            document.getElementById("mensagemMemoria").textContent =
+                "Essas cartas não formam o par desta atividade. " +
+                "Algumas associações podem fazer sentido em outros contextos!";
+
+            setTimeout(() => {
+
+                primeira.textContent = "?";
+
+                segunda.textContent = "?";
+
+                primeira.classList.remove("revelada");
+
+                segunda.classList.remove("revelada");
+
+                primeira.setAttribute("aria-label", "Carta fechada");
+
+                segunda.setAttribute("aria-label", "Carta fechada");
+
+                cartasSelecionadas = [];
+
+                bloqueado = false;
+
+                document.getElementById("mensagemMemoria").textContent = "";
+
+            }, 1300);
+
+        }
+
+    }
+
+
+    // ==========================================
+    // FINALIZAR ATIVIDADE
+    // ==========================================
+
+    function mostrarConclusao() {
+
+        mostrarTela("conclusao");
+
+    }
+
+</script>
+
+</body>
+</html>

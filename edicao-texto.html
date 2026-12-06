@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conectando Conhecimentos — Editor de Textos</title>
+
+<style>
+:root {
+  --blue: #2563eb;
+  --blue-dark: #1d4ed8;
+  --ink: #172033;
+  --muted: #64748b;
+  --bg: #f1f5f9;
+  --line: #dbe3ee;
+  --green: #15803d;
+  --red: #b91c1c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+header {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  padding: 18px 22px;
+}
+
+.header-inner {
+  max-width: 1100px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.brand small {
+  display: block;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 400;
+}
+
+main {
+  max-width: 1100px;
+  margin: 28px auto;
+  padding: 0 18px 40px;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(20px, 4vw, 34px);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, .04);
+}
+
+h1, h2, h3 {
+  line-height: 1.2;
+  margin: 0 0 12px;
+}
+
+h1 {
+  font-size: clamp(1.7rem, 4vw, 2.35rem);
+}
+
+h2 {
+  font-size: 1.45rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+}
+
+p {
+  margin: 8px 0 14px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.eyebrow {
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 17px;
+  font-weight: 700;
+  background: var(--blue);
+  color: #fff;
+}
+
+.btn:hover {
+  background: var(--blue-dark);
+}
+
+.btn.secondary {
+  background: #e8eef7;
+  color: #1e293b;
+}
+
+.btn.secondary:hover {
+  background: #dbe5f2;
+}
+
+.btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.progress {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.progress span {
+  height: 7px;
+  flex: 1;
+  border-radius: 99px;
+  background: #dbe3ee;
+}
+
+.progress span.active {
+  background: var(--blue);
+}
+
+.step-label {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: .82rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.callout {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 16px 0;
+}
+
+.doc-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0 16px;
+}
+
+.chip {
+  font-size: .78rem;
+  background: #f1f5f9;
+  border-radius: 99px;
+  padding: 4px 9px;
+  color: #475569;
+}
+
+.editor {
+  width: 100%;
+  min-height: 230px;
+  resize: vertical;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 16px;
+  background: #fff;
+  color: #172033;
+  line-height: 1.75;
+}
+
+.editor:focus {
+  border-color: var(--blue);
+}
+
+.feedback {
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  display: none;
+}
+
+.feedback.show {
+  display: block;
+}
+
+.feedback.good {
+  background: #f0fdf4;
+  color: var(--green);
+}
+
+.feedback.bad {
+  background: #fef2f2;
+  color: var(--red);
+}
+
+.task-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.task {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  background: #fff;
+}
+
+.task label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.task select {
+  width: 100%;
+  padding: 10px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.section-title {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.summary {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: .82rem;
+  padding: 0 18px 28px;
+}
+
+@media (max-width: 680px) {
+  .task-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .header-inner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  main {
+    margin-top: 16px;
+  }
+
+  .panel {
+    padding: 20px;
+  }
+
+  .editor {
+    min-height: 250px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      Conectando Conhecimentos
+      <small>Editor de Textos · Língua Portuguesa</small>
+    </div>
+    <div class="muted" id="headerStage">Atividade de revisão</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- TELA INICIAL -->
+  <section class="panel" id="home">
+    <div class="eyebrow">Atividade digital</div>
+    <h1>Conectando Conhecimentos</h1>
+
+    <p class="muted">
+      Revise textos, corrija a escrita e investigue como as palavras
+      e os verbos funcionam.
+    </p>
+
+    <div class="callout">
+      <h3>Como funciona?</h3>
+      <p>
+        Você vai trabalhar em duas etapas. Primeiro, fará uma revisão
+        de pontuação e acentuação. Depois, corrigirá verbos e realizará
+        análises gramaticais.
+      </p>
+      <p>
+        <strong>Importante:</strong> leia cada instrução com atenção.
+        Você pode revisar suas respostas antes de enviá-las. Quando
+        uma resposta estiver incorreta, o site não mostrará a solução:
+        você poderá tentar novamente.
+      </p>
+    </div>
+
+    <div class="doc-meta">
+      <span class="chip">Etapa 1 · Corretor de textos</span>
+      <span class="chip">Etapa 2 · Análise gramatical</span>
+      <span class="chip">Atividade individual</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn" onclick="startStage1()">Começar atividade</button>
+    </div>
+  </section>
+
+  <!-- ETAPA 1 -->
+  <section class="panel hidden" id="stage1">
+    <div class="progress">
+      <span class="active"></span>
+      <span></span>
+    </div>
+
+    <span class="step-label">Etapa 1 de 2 · Corretor de textos</span>
+    <h1>Revise o comunicado</h1>
+
+    <p>
+      O texto abaixo precisa passar por uma revisão. Reescreva-o no
+      editor, acrescentando os sinais de pontuação e os acentos
+      necessários. Observe também o início das frases e os nomes próprios.
+    </p>
+
+    <div class="doc-meta">
+      <span class="chip">Documento: Comunicado escolar</span>
+      <span class="chip">Pontuação e acentuação</span>
+    </div>
+
+    <div class="callout">
+      <strong>Texto recebido</strong>
+      <p style="margin-bottom:0">
+        na segunda feira a professora marina levou os estudantes da escola horizonte ao museu de ciencias durante o caminho ela explicou que a visita seria uma oportunidade para conhecer novas descobertas ao chegar os alunos observaram fósseis planetas e instrumentos antigos um dos estudantes perguntou quando os pesquisadores começaram a estudar aqueles materiais a professora respondeu que muitas descobertas levam anos de pesquisa antes de voltar para a escola cada grupo deveria escolher uma informação interessante e preparar um pequeno relato para apresentar aos colegas
+      </p>
+    </div>
+
+    <label for="editor1"><strong>Editor de texto</strong></label>
+    <textarea
+      class="editor"
+      id="editor1"
+      spellcheck="false"
+      placeholder="Reescreva o comunicado com a pontuação e a acentuação adequadas."
+    ></textarea>
+
+    <div class="actions">
+      <button class="btn" onclick="checkStage1()">Enviar revisão</button>
+      <button class="btn secondary" onclick="clearFeedback('feedback1')">
+        Continuar revisando
+      </button>
+    </div>
+
+    <div class="feedback" id="feedback1" role="status"></div>
+
+    <div class="actions hidden" id="stage1Next">
+      <button class="btn" onclick="startStage2()">Ir para a etapa 2</button>
+    </div>
+  </section>
+
+  <!-- ETAPA 2 -->
+  <section class="panel hidden" id="stage2">
+    <div class="progress">
+      <span class="active"></span>
+      <span class="active"></span>
+    </div>
+
+    <span class="step-label">Etapa 2 de 2 · Análise gramatical</span>
+    <h1>Revise e analise o relato</h1>
+
+    <p>
+      O texto contém problemas de concordância verbal. Corrija os verbos
+      necessários no editor. Em seguida, responda às atividades de
+      classificação usando palavras e verbos que aparecem no texto.
+    </p>
+
+    <div class="doc-meta">
+      <span class="chip">Documento: Relato de uma visita</span>
+      <span class="chip">Verbos, concordância e OPP</span>
+    </div>
+
+    <div class="callout">
+      <strong>Texto recebido</strong>
+      <p style="margin-bottom:0">
+        Na semana passada, a turma visita uma exposição de tecnologia organizada pela escola. Os estudantes observa diferentes invenções e conversa com os monitores, que explica como cada protótipo funciona. Durante a atividade, uma pesquisadora explica um projeto sobre energia solar e mostrou como os equipamentos transforma a luz do sol em eletricidade. Alguns alunos fizeram perguntas e anotou as respostas no caderno. A professora também pediu que os grupos escolhe uma invenção e prepare uma apresentação. Antes de voltar para a escola, cada estudante escreveu uma frase sobre o que mais chamou sua atenção. Na próxima semana, os alunos apresentarão seus trabalhos para as outras turmas e explicarão o que aprenderam durante a visita.
+      </p>
+    </div>
+
+    <label for="editor2"><strong>Editor de texto</strong></label>
+    <textarea
+      class="editor"
+      id="editor2"
+      spellcheck="false"
+      placeholder="Reescreva o texto, corrigindo os problemas de concordância verbal."
+    ></textarea>
+
+    <div class="actions">
+      <button class="btn" onclick="checkStage2Text()">Enviar correção</button>
+      <button class="btn secondary" onclick="clearFeedback('feedback2')">
+        Continuar revisando
+      </button>
+    </div>
+
+    <div class="feedback" id="feedback2" role="status"></div>
+
+    <!-- CLASSIFICAÇÕES -->
+    <div id="analysisTasks" class="hidden">
+
+      <div class="section-title">
+        <h2>Parte A — Classificação dos verbos</h2>
+        <p>
+          Identifique o tempo verbal de cada forma destacada.
+          Considere o contexto do texto.
+        </p>
+
+        <div class="task-grid">
+          <div class="task">
+            <label for="v1">1. visitou</label>
+            <select id="v1">
+              <option value="">Selecione...</option>
+              <option>Presente</option>
+              <option>Futuro do presente</option>
+              <option>Pretérito perfeito</option>
+              <option>Pretérito imperfeito</option>
+            </select>
+          </div>
+
+          <div class="task">
+            <label for="v2">2. observavam</label>
+            <select id="v2">
+              <option value="">Selecione...</option>
+              <option>Presente</option>
+              <option>Futuro do presente</option>
+              <option>Pretérito perfeito</option>
+              <option>Pretérito imperfeito</option>
+            </select>
+          </div>
+
+          <div class="task">
+            <label for="v3">3. explicou</label>
+            <select id="v3">
+              <option value="">Selecione...</option>
+              <option>Presente</option>
+              <option>Futuro do presente</option>
+              <option>Pretérito perfeito</option>
+              <option>Pretérito imperfeito</option>
+            </select>
+          </div>
+
+          <div class="task">
+            <label for="v4">4. apresentarão</label>
+            <select id="v4">
+              <option value="">Selecione...</option>
+              <option>Presente</option>
+              <option>Futuro do presente</option>
+              <option>Pretérito perfeito</option>
+              <option>Pretérito imperfeito</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <h2>Parte B — Análise OPP</h2>
+        <p>
+          Classifique as palavras quanto à posição da sílaba tônica.
+          A sílaba tônica não é necessariamente indicada por um acento gráfico.
+        </p>
+
+        <div class="task-grid">
+          <div class="task">
+            <label for="w1">1. tecnologia</label>
+            <select id="w1">
+              <option value="">Selecione...</option>
+              <option>Oxítona</option>
+              <option>Paroxítona</option>
+              <option>Proparoxítona</option>
+            </select>
+          </div>
+
+          <div class="task">
+            <label for="w2">2. protótipos</label>
+            <select id="w2">
+              <option value="">Selecione...</option>
+              <option>Oxítona</option>
+              <option>Paroxítona</option>
+              <option>Proparoxítona</option>
+            </select>
+          </div>
+
+          <div class="task">
+            <label for="w3">3. visita</label>
+            <select id="w3">
+              <option value="">Selecione...</option>
+              <option>Oxítona</option>
+              <option>Paroxítona</option>
+              <option>Proparoxítona</option>
+            </select>
+          </div>
+
+          <div class="task">
+            <label for="w4">4. próxima</label>
+            <select id="w4">
+              <option value="">Selecione...</option>
+              <option>Oxítona</option>
+              <option>Paroxítona</option>
+              <option>Proparoxítona</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" onclick="checkAnalysis()">Enviar classificações</button>
+      </div>
+
+      <div class="feedback" id="feedback3" role="status"></div>
+
+      <div class="actions hidden" id="finishButton">
+        <button class="btn" onclick="showResults()">Concluir atividade</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTADO FINAL -->
+  <section class="panel hidden" id="results">
+    <div class="eyebrow">Atividade concluída</div>
+    <h1>Revisão final</h1>
+
+    <p>Você concluiu as duas etapas do Editor de Textos.</p>
+
+    <div class="summary">
+      <h3>O que foi revisado</h3>
+      <ul>
+        <li>Uso de vírgulas, pontos finais e outros sinais de pontuação.</li>
+        <li>Acentuação gráfica e emprego do til.</li>
+        <li>Concordância verbal e adequação dos verbos ao sujeito.</li>
+        <li>
+          Tempos verbais: presente, futuro do presente, pretérito perfeito
+          e pretérito imperfeito.
+        </li>
+        <li>
+          Classificação das palavras em oxítonas, paroxítonas e proparoxítonas.
+        </li>
+      </ul>
+    </div>
+
+    <div class="callout">
+      <strong>Para lembrar:</strong>
+      revise a frase inteira, não apenas a palavra isolada.
+      A concordância depende da relação entre sujeito e verbo; já a
+      classificação OPP depende da posição da sílaba tônica, com ou sem
+      acento gráfico.
+    </div>
+
+    <div class="actions">
+      <button class="btn" onclick="location.reload()">Reiniciar atividade</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Conectando Conhecimentos · Atividade de revisão de Língua Portuguesa
+</footer>
+
+<script>
+const screens = ["home", "stage1", "stage2", "results"];
+
+function showScreen(id) {
+  screens.forEach(screen => {
+    document.getElementById(screen).classList.toggle("hidden", screen !== id);
+  });
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  const labels = {
+    home: "Atividade de revisão",
+    stage1: "Etapa 1 de 2",
+    stage2: "Etapa 2 de 2",
+    results: "Atividade concluída"
+  };
+
+  document.getElementById("headerStage").textContent = labels[id];
+}
+
+function startStage1() {
+  showScreen("stage1");
+}
+
+function startStage2() {
+  showScreen("stage2");
+}
+
+function feedback(id, message, good = false) {
+  const element = document.getElementById(id);
+  element.textContent = message;
+  element.className = "feedback show " + (good ? "good" : "bad");
+}
+
+function clearFeedback(id) {
+  const element = document.getElementById(id);
+  element.className = "feedback";
+  element.textContent = "";
+}
+
+/* Normaliza apenas maiúsculas e espaços.
+   Mantém acentos e pontuação para que sejam avaliados. */
+function normalizeText(text) {
+  return text
+    .toLocaleLowerCase("pt-BR")
+    .replace(/\s+/g, " ")
+    .replace(/\s+([,.;:!?])/g, "$1")
+    .trim();
+}
+
+const attempts = {
+  stage1: 0,
+  stage2: 0
+};
+
+function normalizeForComparison(text) {
+  return normalizeText(text)
+    .replace(/[“”"]/g, '"')
+    .replace(/[‘’]/g, "'");
+}
+
+function showCorrectionHint(stage, attempt, expected) {
+  const feedbackId = stage === 1 ? "feedback1" : "feedback2";
+  const source = stage === 1 ? "editor1" : "editor2";
+  const next = stage === 1 ? "stage1Next" : "analysisTasks";
+
+  let message = "Ainda há ajustes a fazer. Revise o texto e tente novamente.";
+
+  if (attempt >= 2) {
+    message += stage === 1
+      ? " Confira o início das frases, os nomes próprios e as palavras que precisam de acento."
+      : " Confira os verbos no passado e observe se cada um concorda com o sujeito.";
+  }
+
+  if (attempt >= 3) {
+    message += stage === 1
+      ? " Observe onde as ideias terminam: o texto precisa de pontos finais e vírgulas para organizar as informações."
+      : " Atenção aos sujeitos no plural, como “os estudantes”, “os monitores”, “os equipamentos” e “alguns alunos”.";
+  }
+
+  if (attempt >= 4) {
+    message += stage === 1
+      ? " Revise também a expressão “segunda-feira”, os acentos de “ciências” e “informação” e a pontuação da pergunta."
+      : " Revise especialmente os verbos próximos de “que os grupos”: eles indicam ações solicitadas pela professora.";
+  }
+
+  if (attempt >= 5) {
+    message += stage === 1
+      ? " Dica final: separe o trecho sobre a chegada ao museu e a pergunta do estudante em frases próprias."
+      : " Dica final: confira “visita”, “observavam”, “conversavam”, “explicavam”, “transformavam”, “anotaram”, “escolhessem” e “preparassem”.";
+  }
+
+  if (attempt >= 7) {
+    feedback(
+      feedbackId,
+      "Após várias tentativas, confira a versão corrigida abaixo e compare-a com a sua resposta.",
+      true
+    );
+
+    const element = document.getElementById(feedbackId);
+    const model = document.createElement("div");
+    model.className = "callout";
+    model.style.marginTop = "12px";
+
+    const title = document.createElement("strong");
+    title.textContent = "Versão corrigida";
+
+    const paragraph = document.createElement("p");
+    paragraph.style.marginBottom = "0";
+    paragraph.textContent = expected;
+
+    model.appendChild(title);
+    model.appendChild(paragraph);
+    element.appendChild(model);
+
+    if (stage === 1) {
+      document.getElementById("stage1Next").classList.remove("hidden");
+    } else {
+      document.getElementById("analysisTasks").classList.remove("hidden");
+    }
+
+    document.getElementById(source).readOnly = true;
+    return;
+  }
+
+  feedback(feedbackId, message);
+}
+
+function checkStage1() {
+  const expected =
+    "Na segunda-feira, a professora Marina levou os estudantes da Escola Horizonte ao museu de ciências. " +
+    "Durante o caminho, ela explicou que a visita seria uma oportunidade para conhecer novas descobertas. " +
+    "Ao chegar, os alunos observaram fósseis, planetas e instrumentos antigos. " +
+    "Um dos estudantes perguntou: “Quando os pesquisadores começaram a estudar aqueles materiais?” " +
+    "A professora respondeu que muitas descobertas levam anos de pesquisa. " +
+    "Antes de voltar para a escola, cada grupo deveria escolher uma informação interessante e preparar um pequeno relato para apresentar aos colegas.";
+
+  const answer = document.getElementById("editor1").value;
+  attempts.stage1++;
+
+  if (normalizeForComparison(answer) === normalizeForComparison(expected)) {
+    feedback(
+      "feedback1",
+      "Revisão concluída! Você corrigiu a pontuação e a acentuação do comunicado.",
+      true
+    );
+
+    document.getElementById("stage1Next").classList.remove("hidden");
+    document.getElementById("editor1").readOnly = true;
+  } else {
+    showCorrectionHint(1, attempts.stage1, expected);
+  }
+}
+
+function checkStage2Text() {
+  const expected =
+    "Na semana passada, a turma visitou uma exposição de tecnologia organizada pela escola. " +
+    "Os estudantes observavam diferentes invenções e conversavam com os monitores, que explicavam como cada protótipo funcionava. " +
+    "Durante a atividade, uma pesquisadora explicou um projeto sobre energia solar e mostrou como os equipamentos transformam a luz do sol em eletricidade. " +
+    "Alguns alunos fizeram perguntas e anotaram as respostas no caderno. " +
+    "A professora também pediu que os grupos escolhessem uma invenção e preparassem uma apresentação. " +
+    "Antes de voltar para a escola, cada estudante escreveu uma frase sobre o que mais chamou sua atenção. " +
+    "Na próxima semana, os alunos apresentarão seus trabalhos para as outras turmas e explicarão o que aprenderam durante a visita.";
+
+  const answer = document.getElementById("editor2").value;
+  attempts.stage2++;
+
+  if (normalizeForComparison(answer) === normalizeForComparison(expected)) {
+    feedback(
+      "feedback2",
+      "Texto corrigido. Agora, analise os tempos verbais e classifique as palavras solicitadas.",
+      true
+    );
+
+    document.getElementById("analysisTasks").classList.remove("hidden");
+    document.getElementById("editor2").readOnly = true;
+  } else {
+    showCorrectionHint(2, attempts.stage2, expected);
+  }
+}
+
+function checkAnalysis() {
+  const answers = {
+    v1: "Pretérito perfeito",
+    v2: "Pretérito imperfeito",
+    v3: "Pretérito perfeito",
+    v4: "Futuro do presente",
+    w1: "Paroxítona",
+    w2: "Proparoxítona",
+    w3: "Paroxítona",
+    w4: "Proparoxítona"
+  };
+
+  let missing = false;
+  let wrong = false;
+
+  for (const [id, expected] of Object.entries(answers)) {
+    const value = document.getElementById(id).value;
+
+    if (!value) {
+      missing = true;
+    } else if (value !== expected) {
+      wrong = true;
+    }
+  }
+
+  if (missing) {
+    feedback(
+      "feedback3",
+      "Preencha todas as classificações antes de enviar."
+    );
+    return;
+  }
+
+  if (wrong) {
+    feedback(
+      "feedback3",
+      "Algumas classificações precisam ser revistas. Confira a posição da " +
+      "sílaba tônica e o tempo verbal indicado pelo contexto."
+    );
+    return;
+  }
+
+  feedback(
+    "feedback3",
+    "Classificações corretas! Você concluiu as atividades de análise.",
+    true
+  );
+
+  document.getElementById("finishButton").classList.remove("hidden");
+}
+
+function showResults() {
+  showScreen("results");
+}
+</script>
+
+</body>
+</html>

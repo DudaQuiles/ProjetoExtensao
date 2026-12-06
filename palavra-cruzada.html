@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Palavra Cruzada - Língua Portuguesa (Semana 4)</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; background: #f0f4f8; color: #1e293b; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 20px; }
+    .card { background: #ffffff; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); max-width: 1120px; width: 100%; padding: 28px; text-align: center; margin: auto; }
+    .card-narrow { max-width: 680px; }
+    h1 { margin: 0 0 6px; color: #1d4ed8; font-size: 1.85rem; }
+    .subtitle { margin: 0 0 18px; font-weight: 600; color: #64748b; letter-spacing: 1px; }
+    .hidden { display: none !important; }
+    .status-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; background: #eff6ff; padding: 12px 18px; border-radius: 10px; margin-bottom: 18px; font-weight: 600; color: #1e40af; }
+    .grid-wrapper { overflow: auto; display: flex; justify-content: center; align-items: center; margin-bottom: 20px; padding: 8px; max-width: 100%; }
+    .grid { display: grid; gap: 2px; background: #cbd5e1; padding: 4px; border-radius: 8px; width: max-content; margin: auto; }
+    .cell { width: var(--cell-size, 36px); height: var(--cell-size, 36px); position: relative; background: #e2e8f0; }
+    .cell.active { background: #ffffff; }
+    .cell-number { position: absolute; top: 1px; left: 2px; font-size: var(--num-size, 9px); font-weight: bold; color: #475569; pointer-events: none; line-height: 1; z-index: 2; }
+    .cell input { width: 100%; height: 100%; border: none; text-align: center; font-size: var(--font-size, 1rem); font-weight: bold; text-transform: uppercase; color: #0f172a; background: transparent; outline: none; padding: 0; }
+    .cell input:focus { background: #dbeafe; }
+    .cell.correct input { background: #dcfce7; color: #166534; }
+    .cell.wrong input { background: #fee2e2; color: #991b1b; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
+    button { padding: 10px 18px; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-success:hover { background: #15803d; }
+
+    /* Pop-up de Dicas */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; justify-content: center; align-items: center; padding: 16px; z-index: 100; }
+    .modal { background: #fff; border-radius: 14px; max-width: 680px; width: 100%; max-height: 85vh; display: flex; flex-direction: column; padding: 24px; text-align: left; box-shadow: 0 20px 35px rgba(0,0,0,0.2); }
+    .modal h2 { margin-top: 0; color: #1d4ed8; font-size: 1.3rem; }
+    .clue-scroll { overflow-y: auto; padding-right: 8px; flex: 1; }
+    .clue-list { padding-left: 18px; line-height: 1.55; color: #334155; margin: 0; }
+    .clue-list li { margin-bottom: 8px; }
+    .tag { display: inline-block; font-size: 0.75rem; background: #eff6ff; color: #1d4ed8; padding: 2px 6px; border-radius: 4px; font-weight: bold; margin-right: 4px; }
+  </style>
+</head>
+<body>
+
+  <!-- TELA INICIAL -->
+  <div id="menu-screen" class="card card-narrow">
+    <h1>PALAVRA CRUZADA</h1>
+    <div class="subtitle">LÍNGUA PORTUGUESA — SEMANA 4</div>
+    <p>Complete as três fases da cruzadinha! O desafio começa com um aquecimento de 5 palavras na Fase 1, avança para 10 palavras na Fase 2 e encerra com 20 palavras na Fase 3, totalizando <strong>35 palavras</strong>.</p>
+    <p>Consulte as dicas, preencha a grade e acerte todas as respostas para avançar.</p>
+    <div class="actions">
+      <button class="btn-primary" onclick="startGame()">Jogar</button>
+    </div>
+  </div>
+
+  <!-- TELA DO JOGO -->
+  <div id="game-screen" class="card hidden">
+    <h1>PALAVRA CRUZADA</h1>
+    <div class="subtitle">LÍNGUA PORTUGUESA</div>
+
+    <div class="status-bar">
+      <span id="phase-label">FASE 1</span>
+      <span id="score-label">0 de 5 palavras corretas</span>
+    </div>
+
+    <div class="grid-wrapper">
+      <div id="crossword-grid" class="grid"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-secondary" onclick="openClues()">Ver dicas</button>
+      <button class="btn-primary" onclick="checkAnswers()">Verificar respostas</button>
+      <button id="next-phase-btn" class="btn-success hidden" onclick="nextPhase()">Próxima fase</button>
+    </div>
+    <div class="actions">
+      <button class="btn-secondary" onclick="restartPhase()">Nova partida</button>
+      <button class="btn-secondary" onclick="backToMenu()">Voltar ao menu</button>
+    </div>
+  </div>
+
+  <!-- TELA FINAL -->
+  <div id="win-screen" class="card card-narrow hidden">
+    <h1>🏆 Parabéns!</h1>
+    <p>Você concluiu todas as fases da Palavra Cruzada!</p>
+    <p>Você acertou as <strong>35 palavras</strong> e completou todos os desafios de Língua Portuguesa.</p>
+    <div class="actions">
+      <button class="btn-primary" onclick="startGame()">Jogar novamente</button>
+      <button class="btn-secondary" onclick="backToMenu()">Voltar ao menu</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE DICAS -->
+  <div id="clues-modal" class="modal-overlay hidden" onclick="closeClues(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h2 id="modal-title">DICAS — FASE 1</h2>
+      <div class="clue-scroll">
+        <ul id="clues-list" class="clue-list"></ul>
+      </div>
+      <div class="actions" style="justify-content: flex-end; margin-top: 16px;">
+        <button class="btn-primary" onclick="closeClues()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PHASES = [
+  {
+    "title": "FASE 1 — Aquecimento: OPP e Acentuação",
+    "rows": 7,
+    "cols": 13,
+    "words": [
+      {
+        "num": 1,
+        "word": "OXITONA",
+        "clue": "Palavra cuja sílaba tônica é a última.",
+        "dir": "V",
+        "row": 0,
+        "col": 6
+      },
+      {
+        "num": 2,
+        "word": "TONICA",
+        "clue": "Nome dado à sílaba pronunciada com mais intensidade na palavra.",
+        "dir": "V",
+        "row": 0,
+        "col": 9
+      },
+      {
+        "num": 3,
+        "word": "PAROXITONA",
+        "clue": "Palavra cuja sílaba tônica é a penúltima.",
+        "dir": "H",
+        "row": 2,
+        "col": 1
+      },
+      {
+        "num": 4,
+        "word": "PROPAROXITONA",
+        "clue": "Palavra cuja sílaba tônica é a antepenúltima (todas são acentuadas).",
+        "dir": "H",
+        "row": 0,
+        "col": 0
+      },
+      {
+        "num": 5,
+        "word": "ACENTO",
+        "clue": "Sinal gráfico usado para marcar a sílaba tônica e a pronúncia correta.",
+        "dir": "V",
+        "row": 0,
+        "col": 12
+      }
+    ]
+  },
+  {
+    "title": "FASE 2 — Verbos, Tempos e Concordância",
+    "rows": 12,
+    "cols": 15,
+    "words": [
+      {
+        "num": 1,
+        "word": "CONJUGACAO",
+        "clue": "Flexão do verbo em modo, tempo, número e pessoa.",
+        "dir": "V",
+        "row": 0,
+        "col": 3
+      },
+      {
+        "num": 2,
+        "word": "CONCORDANCIA",
+        "clue": "Ajuste harmônico entre o verbo e o sujeito da oração.",
+        "dir": "H",
+        "row": 9,
+        "col": 2
+      },
+      {
+        "num": 3,
+        "word": "PRETERITO",
+        "clue": "Tempo verbal que indica ações que já aconteceram no passado.",
+        "dir": "H",
+        "row": 2,
+        "col": 6
+      },
+      {
+        "num": 4,
+        "word": "IMPERFEITO",
+        "clue": "Tipo de pretérito que indica uma ação contínua ou habitual no passado.",
+        "dir": "V",
+        "row": 2,
+        "col": 12
+      },
+      {
+        "num": 5,
+        "word": "PRESENTE",
+        "clue": "Tempo verbal que expressa um fato que ocorre no momento da fala.",
+        "dir": "V",
+        "row": 2,
+        "col": 0
+      },
+      {
+        "num": 6,
+        "word": "PERFEITO",
+        "clue": "Tipo de pretérito que indica uma ação totalmente concluída no passado.",
+        "dir": "V",
+        "row": 4,
+        "col": 12
+      },
+      {
+        "num": 7,
+        "word": "SINGULAR",
+        "clue": "Flexão de número usada quando o sujeito indica apenas um elemento.",
+        "dir": "H",
+        "row": 5,
+        "col": 0
+      },
+      {
+        "num": 8,
+        "word": "FUTURO",
+        "clue": "Tempo verbal que expressa uma ação que ainda vai acontecer.",
+        "dir": "H",
+        "row": 11,
+        "col": 2
+      },
+      {
+        "num": 9,
+        "word": "PLURAL",
+        "clue": "Flexão de número exigida quando há mais de um elemento no sujeito.",
+        "dir": "V",
+        "row": 5,
+        "col": 9
+      },
+      {
+        "num": 10,
+        "word": "VERBO",
+        "clue": "Classe de palavras que indica ação, estado ou fenômeno da natureza.",
+        "dir": "V",
+        "row": 7,
+        "col": 7
+      }
+    ]
+  },
+  {
+    "title": "FASE 3 — Revisão Textual e Integração Total",
+    "rows": 29,
+    "cols": 17,
+    "words": [
+      {
+        "num": 1,
+        "word": "PROPAROXITONA",
+        "clue": "Classificação da palavra 'lâmpada' quanto à posição da sílaba tônica.",
+        "dir": "H",
+        "row": 1,
+        "col": 4
+      },
+      {
+        "num": 2,
+        "word": "CONCORDANCIA",
+        "clue": "Regra que garante que o verbo combine em número e pessoa com o sujeito.",
+        "dir": "V",
+        "row": 0,
+        "col": 14
+      },
+      {
+        "num": 3,
+        "word": "INTERPRETACAO",
+        "clue": "Habilidade de compreender o sentido global e os detalhes de um texto.",
+        "dir": "H",
+        "row": 9,
+        "col": 4
+      },
+      {
+        "num": 4,
+        "word": "ORTOGRAFIA",
+        "clue": "Conjunto de regras que define a escrita correta das palavras na língua.",
+        "dir": "H",
+        "row": 7,
+        "col": 5
+      },
+      {
+        "num": 5,
+        "word": "ACENTUACAO",
+        "clue": "Aplicação correta dos sinais gráficos (agudo e circunflexo) nas palavras.",
+        "dir": "H",
+        "row": 16,
+        "col": 1
+      },
+      {
+        "num": 6,
+        "word": "PONTUACAO",
+        "clue": "Uso de sinais gráficos para organizar pausas e dar sentido às frases.",
+        "dir": "V",
+        "row": 12,
+        "col": 15
+      },
+      {
+        "num": 7,
+        "word": "COMUNICADO",
+        "clue": "Gênero textual informativo usado para transmitir avisos oficiais ou escolares.",
+        "dir": "H",
+        "row": 20,
+        "col": 6
+      },
+      {
+        "num": 8,
+        "word": "PAROXITONA",
+        "clue": "Classificação de palavras como 'caderno', 'fácil' e 'caráter'.",
+        "dir": "V",
+        "row": 19,
+        "col": 13
+      },
+      {
+        "num": 9,
+        "word": "PRETERITO",
+        "clue": "Tempo verbal predominante na narração de fatos já ocorridos em um relato.",
+        "dir": "V",
+        "row": 6,
+        "col": 6
+      },
+      {
+        "num": 10,
+        "word": "CORRECAO",
+        "clue": "Ato de identificar e ajustar erros gramaticais e ortográficos em um texto.",
+        "dir": "V",
+        "row": 6,
+        "col": 8
+      },
+      {
+        "num": 11,
+        "word": "OXITONA",
+        "clue": "Classificação das palavras 'café', 'parabéns' e 'você'.",
+        "dir": "H",
+        "row": 14,
+        "col": 10
+      },
+      {
+        "num": 12,
+        "word": "REVISAO",
+        "clue": "Etapa final de leitura atenta para aprimorar a escrita de um texto.",
+        "dir": "H",
+        "row": 4,
+        "col": 4
+      },
+      {
+        "num": 13,
+        "word": "VIRGULA",
+        "clue": "Sinal de pontuação usado para separar elementos ou indicar pequenas pausas.",
+        "dir": "V",
+        "row": 10,
+        "col": 1
+      },
+      {
+        "num": 14,
+        "word": "RELATO",
+        "clue": "Texto que narra acontecimentos ou experiências vividas.",
+        "dir": "V",
+        "row": 9,
+        "col": 10
+      },
+      {
+        "num": 15,
+        "word": "SILABA",
+        "clue": "Cada grupo de fonemas pronunciado em uma única emissão de voz.",
+        "dir": "H",
+        "row": 12,
+        "col": 5
+      },
+      {
+        "num": 16,
+        "word": "SUJEITO",
+        "clue": "Termo da oração com o qual o verbo deve concordar.",
+        "dir": "H",
+        "row": 14,
+        "col": 0
+      },
+      {
+        "num": 17,
+        "word": "TONICA",
+        "clue": "Sílaba emitida com maior força na pronúncia de uma palavra.",
+        "dir": "H",
+        "row": 3,
+        "col": 10
+      },
+      {
+        "num": 18,
+        "word": "FRASE",
+        "clue": "Enunciado com sentido completo que inicia com letra maiúscula e termina com pontuação.",
+        "dir": "V",
+        "row": 0,
+        "col": 5
+      },
+      {
+        "num": 19,
+        "word": "PONTO",
+        "clue": "Sinal gráfico usado para encerrar uma frase declarativa.",
+        "dir": "V",
+        "row": 0,
+        "col": 10
+      },
+      {
+        "num": 20,
+        "word": "TEXTO",
+        "clue": "Conjunto organizado de palavras e frases que transmite uma mensagem.",
+        "dir": "V",
+        "row": 5,
+        "col": 16
+      }
+    ]
+  }
+];
+
+    let currentPhaseIndex = 0;
+    let cellMap = {};
+
+    function startGame() {
+      currentPhaseIndex = 0;
+      document.getElementById("menu-screen").classList.add("hidden");
+      document.getElementById("win-screen").classList.add("hidden");
+      document.getElementById("game-screen").classList.remove("hidden");
+      renderPhase();
+    }
+
+    function backToMenu() {
+      document.getElementById("game-screen").classList.add("hidden");
+      document.getElementById("win-screen").classList.add("hidden");
+      document.getElementById("menu-screen").classList.remove("hidden");
+    }
+
+    function restartPhase() {
+      renderPhase();
+    }
+
+    function getCellSize(cols) {
+      if (cols <= 14) return { cell: 38, font: "1.05rem", num: "10px" };
+      if (cols <= 20) return { cell: 32, font: "0.95rem", num: "8.5px" };
+      return { cell: 28, font: "0.85rem", num: "7.5px" };
+    }
+
+    function renderPhase() {
+      const phase = PHASES[currentPhaseIndex];
+      const gridEl = document.getElementById("crossword-grid");
+      const sizes = getCellSize(phase.cols);
+
+      gridEl.innerHTML = "";
+      gridEl.style.setProperty("--cell-size", `${sizes.cell}px`);
+      gridEl.style.setProperty("--font-size", sizes.font);
+      gridEl.style.setProperty("--num-size", sizes.num);
+      gridEl.style.gridTemplateColumns = `repeat(${phase.cols}, ${sizes.cell}px)`;
+
+      document.getElementById("phase-label").textContent = phase.title.toUpperCase();
+      document.getElementById("score-label").textContent = `0 de ${phase.words.length} palavras corretas`;
+      document.getElementById("next-phase-btn").classList.add("hidden");
+
+      cellMap = {};
+
+      phase.words.forEach((item) => {
+        for (let i = 0; i < item.word.length; i++) {
+          const r = item.dir === "H" ? item.row : item.row + i;
+          const c = item.dir === "H" ? item.col + i : item.col;
+          const key = `${r}-${c}`;
+          if (!cellMap[key]) {
+            cellMap[key] = { letter: item.word[i], nums: [] };
+          }
+          if (i === 0) {
+            cellMap[key].nums.push(item.num);
+          }
+        }
+      });
+
+      for (let r = 0; r < phase.rows; r++) {
+        for (let c = 0; c < phase.cols; c++) {
+          const key = `${r}-${c}`;
+          const cellDiv = document.createElement("div");
+          cellDiv.className = "cell";
+
+          if (cellMap[key]) {
+            cellDiv.classList.add("active");
+            cellDiv.dataset.key = key;
+
+            if (cellMap[key].nums.length > 0) {
+              const numSpan = document.createElement("span");
+              numSpan.className = "cell-number";
+              numSpan.textContent = cellMap[key].nums.join("/");
+              cellDiv.appendChild(numSpan);
+            }
+
+            const input = document.createElement("input");
+            input.maxLength = 1;
+            input.dataset.row = r;
+            input.dataset.col = c;
+            input.addEventListener("input", (e) => {
+              e.target.value = e.target.value.replace(/[^a-zA-ZçÇ]/g, "").toUpperCase();
+              cellDiv.classList.remove("correct", "wrong");
+            });
+            cellDiv.appendChild(input);
+          }
+          gridEl.appendChild(cellDiv);
+        }
+      }
+    }
+
+    function openClues() {
+      const phase = PHASES[currentPhaseIndex];
+      document.getElementById("modal-title").textContent = `DICAS — ${phase.title} (${phase.words.length} palavras)`;
+      const list = document.getElementById("clues-list");
+      list.innerHTML = "";
+
+      phase.words.forEach((item) => {
+        const li = document.createElement("li");
+        const orientacao = item.dir === "H" ? "Horizontal" : "Vertical";
+        li.innerHTML = `<strong>${item.num}.</strong> <span class="tag">${orientacao}</span> ${item.clue}`;
+        list.appendChild(li);
+      });
+
+      document.getElementById("clues-modal").classList.remove("hidden");
+    }
+
+    function closeClues() {
+      document.getElementById("clues-modal").classList.add("hidden");
+    }
+
+    function checkAnswers() {
+      const phase = PHASES[currentPhaseIndex];
+      let correctWords = 0;
+
+      document.querySelectorAll(".cell.active").forEach((cell) => {
+        cell.classList.remove("correct", "wrong");
+      });
+
+      phase.words.forEach((item) => {
+        let wordOk = true;
+        for (let i = 0; i < item.word.length; i++) {
+          const r = item.dir === "H" ? item.row : item.row + i;
+          const c = item.dir === "H" ? item.col + i : item.col;
+          const cell = document.querySelector(`.cell[data-key="${r}-${c}"]`);
+          const val = cell.querySelector("input").value.toUpperCase();
+
+          if (val === item.word[i]) {
+            cell.classList.add("correct");
+          } else {
+            wordOk = false;
+            if (val !== "") cell.classList.add("wrong");
+          }
+        }
+        if (wordOk) correctWords++;
+      });
+
+      document.getElementById("score-label").textContent = `${correctWords} de ${phase.words.length} palavras corretas`;
+
+      if (correctWords === phase.words.length) {
+        if (currentPhaseIndex < PHASES.length - 1) {
+          document.getElementById("next-phase-btn").classList.remove("hidden");
+        } else {
+          document.getElementById("game-screen").classList.add("hidden");
+          document.getElementById("win-screen").classList.remove("hidden");
+        }
+      }
+    }
+
+    function nextPhase() {
+      currentPhaseIndex++;
+      renderPhase();
+    }
+  </script>
+</body>
+</html>

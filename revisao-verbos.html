@@ -1,0 +1,637 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revisão de Verbos</title>
+<style>
+:root{--blue:#315b96;--blue-dark:#254875;--blue-soft:#eaf1fb;--bg:#f2f5fa;--text:#263247;--muted:#667085;--line:#dce3ed;--green:#247a4b;--green-bg:#e9f6ee;--red:#a33b3b;--red-bg:#fff0f0;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.55}
+.container{max-width:900px;margin:34px auto;padding:34px;background:#fff;border-radius:16px;box-shadow:0 8px 28px rgba(30,55,90,.09);min-height:480px}
+h1,h2,h3{color:var(--blue);line-height:1.25}
+h1{font-size:2rem;margin:0 0 10px}
+h2{font-size:1.55rem;margin:0 0 12px}
+h3{font-size:1.12rem;margin:0 0 8px}
+p{margin:9px 0}
+.subtitle{color:var(--muted);margin-top:0}
+.screen{display:none}
+.screen.active{display:block}
+.center{text-align:center}
+.hero{padding:24px 8px 18px}
+.hero-mark{width:76px;height:76px;border-radius:18px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:2rem;font-weight:bold;margin:0 auto 18px}
+.hero h1{font-size:2.25rem}
+.hero p{max-width:650px;margin:12px auto 22px;color:#536176}
+.button-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{border:0;border-radius:9px;padding:12px 20px;background:var(--blue);color:white;font-weight:bold;font-size:.98rem;cursor:pointer;transition:.15s}
+.btn:hover{background:var(--blue-dark)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.secondary{background:#edf1f6;color:#34445c}
+.btn.secondary:hover{background:#e1e8f1}
+.btn.outline{background:white;border:1px solid var(--blue);color:var(--blue)}
+.btn.small{padding:8px 13px;font-size:.9rem}
+.full{width:100%}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:20px}
+.tag{display:inline-block;background:var(--blue-soft);color:var(--blue);padding:5px 10px;border-radius:20px;font-size:.82rem;font-weight:bold}
+.progress-wrap{height:8px;background:#e9edf3;border-radius:20px;overflow:hidden;margin:14px 0 24px}
+.progress{height:100%;background:var(--blue);width:0;transition:width .25s}
+.panel{background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}
+.question{font-size:1.12rem;font-weight:bold;margin:8px 0 18px}
+.sentence{background:white;border:1px solid var(--line);border-radius:10px;padding:17px;margin:14px 0;font-size:1.08rem}
+.options{display:grid;gap:10px}
+.option{display:flex;gap:10px;align-items:flex-start;background:white;border:1px solid var(--line);border-radius:9px;padding:12px;cursor:pointer}
+.option:hover{border-color:#91a9ca;background:#fbfdff}
+.option input{margin-top:5px;accent-color:var(--blue)}
+.field{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;color:var(--text);background:white}
+.field:focus{outline:2px solid #b8cbea;border-color:var(--blue)}
+.feedback{display:none;border-radius:9px;padding:11px 13px;margin-top:14px;font-weight:bold}
+.feedback.show{display:block}
+.feedback.good{background:var(--green-bg);color:var(--green)}
+.feedback.bad{background:var(--red-bg);color:var(--red)}
+.muted{color:var(--muted)}
+.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.summary-card{border:1px solid var(--line);border-radius:11px;padding:16px;background:#fff}
+.summary-card strong{display:block;color:var(--blue);font-size:1.35rem}
+.review-item{border-left:4px solid var(--blue);padding:5px 0 5px 14px;margin:14px 0}
+.review-item p{margin:4px 0;color:#4c5b70}
+.memory-toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
+.memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.memory-card{min-height:105px;border:1px solid #cbd5e1;border-radius:10px;background:#f1f5fa;color:var(--blue);font-weight:bold;font-size:1.02rem;padding:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere;transition:.15s}
+.memory-card:hover:not(.revealed):not(.matched){background:#e5edf8;border-color:#9db4d3}
+.memory-card.revealed{background:white;border:2px solid var(--blue);color:var(--text);cursor:default}
+.memory-card.matched{background:var(--green-bg);border:2px solid #8bc5a2;color:#276a45;cursor:default}
+.memory-status{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.94rem;margin:10px 0}
+.modal{display:none;position:fixed;inset:0;background:rgba(20,32,50,.55);z-index:20;padding:20px;overflow:auto}
+.modal.open{display:flex;align-items:center;justify-content:center}
+.modal-box{background:white;max-width:620px;width:100%;padding:25px;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.2);max-height:90vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.modal-head h2{margin:0}
+.close{border:0;background:#edf1f6;border-radius:8px;padding:7px 11px;font-size:1.1rem;cursor:pointer}
+.tip{padding:12px 14px;background:#f7f9fc;border:1px solid var(--line);border-radius:9px;margin:10px 0}
+.tip strong{color:var(--blue)}
+.footer-note{font-size:.88rem;color:var(--muted);margin-top:20px}
+.hidden{display:none!important}
+.pill{display:inline-block;border-radius:20px;background:#edf1f6;padding:4px 9px;font-size:.82rem;color:#536176}
+.stage-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.stage-box{padding:16px;border:1px solid var(--line);border-radius:11px}
+.stage-box strong{color:var(--blue);display:block;margin-bottom:5px}
+.divider{height:1px;background:var(--line);margin:22px 0}
+@media(max-width:650px){
+.container{margin:12px;padding:22px 17px;border-radius:12px}
+.hero h1{font-size:1.8rem}
+.memory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.memory-card{min-height:100px;font-size:.96rem;padding:9px}
+.summary-grid,.stage-list{grid-template-columns:1fr}
+.topline{align-items:flex-start;flex-direction:column}
+.btn{padding:11px 15px}
+}
+</style>
+</head>
+<body>
+<main class="container">
+
+<section id="home" class="screen active">
+<div class="hero center">
+<div class="hero-mark">V</div>
+<h1>REVISÃO DE VERBOS</h1>
+<p class="subtitle">Tempos verbais, conjugação e concordância</p>
+<p>Nas atividades a seguir, você vai transformar frases, analisar construções, corrigir concordâncias e completar textos usando as formas verbais adequadas.</p>
+<div class="stage-list" style="text-align:left">
+<div class="stage-box"><strong>Etapa 1</strong>Transformação de tempos verbais e concordância.</div>
+<div class="stage-box"><strong>Etapa 2</strong>Singular, plural e conjugação em contexto.</div>
+</div>
+<button class="btn" onclick="startStage(1)">Iniciar atividade</button>
+</div>
+</section>
+
+<section id="activity" class="screen">
+<div class="topline">
+<span id="stageTag" class="tag">ETAPA 1</span>
+<span id="challengeTag" class="pill">Desafio A</span>
+</div>
+<h2 id="challengeTitle">Transformação de tempos verbais</h2>
+<p id="challengeDescription" class="subtitle"></p>
+<div class="progress-wrap"><div id="activityProgress" class="progress"></div></div>
+<div class="muted" id="taskCounter"></div>
+<div id="taskArea" class="panel"></div>
+<div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+<div class="button-row">
+<button id="checkButton" class="btn" onclick="checkAnswer()">Conferir</button>
+<button id="nextButton" class="btn hidden" onclick="nextTask()">Continuar</button>
+</div>
+</section>
+
+<section id="stageResult" class="screen">
+<span class="tag" id="resultStageTag">ETAPA 1 CONCLUÍDA</span>
+<h2 style="margin-top:15px">Resultado da etapa</h2>
+<p class="subtitle">Veja como foi seu percurso e revise os pontos trabalhados.</p>
+<div class="summary-grid">
+<div class="summary-card"><strong id="resultTotal">0</strong><span>atividades concluídas</span></div>
+<div class="summary-card"><strong id="resultRetry">0</strong><span>atividades que precisaram de nova tentativa</span></div>
+</div>
+<div class="panel"><h3>Conteúdos trabalhados</h3><div id="resultTopics"></div></div>
+<div class="button-row"><button class="btn" onclick="goToReview()">Ver revisão</button></div>
+</section>
+
+<section id="review" class="screen">
+<span class="tag" id="reviewStageTag">REVISÃO DA ETAPA 1</span>
+<h2 style="margin-top:15px">Resumo para revisar</h2>
+<p class="subtitle">Consulte os conceitos e exemplos antes de seguir.</p>
+<div id="reviewContent"></div>
+<div class="button-row"><button id="reviewContinue" class="btn" onclick="continueAfterReview()">Continuar</button></div>
+</section>
+
+<section id="memory" class="screen">
+<span class="tag">ATIVIDADE FINAL</span>
+<h2 style="margin-top:15px">Jogo da memória</h2>
+<p class="subtitle">Encontre os 14 pares relacionados aos conteúdos estudados.</p>
+<div class="memory-toolbar">
+<button class="btn secondary small" onclick="openModal('tipsModal')">Dicas</button>
+<button class="btn outline small" onclick="openModal('howModal')">Como funciona?</button>
+</div>
+<div class="memory-status">
+<span id="pairCounter">Pares encontrados: 0 de 14</span>
+<span id="memoryMessage">Encontre as relações entre as cartas.</span>
+</div>
+<div id="memoryGrid" class="memory-grid"></div>
+<div class="button-row"><button class="btn secondary" onclick="restartMemory()">Embaralhar novamente</button></div>
+</section>
+
+<section id="conclusion" class="screen">
+<div class="hero center">
+<div class="hero-mark">✓</div>
+<h1>ATIVIDADE CONCLUÍDA</h1>
+<p>Você concluiu os quatro desafios e o jogo da memória.</p>
+<div class="panel" style="text-align:left">
+<h3>O que foi revisado?</h3>
+<ul>
+<li>Tempos verbais: presente, futuro do presente, pretérito perfeito e pretérito imperfeito.</li>
+<li>Conjugação verbal e pessoas do discurso.</li>
+<li>Singular e plural.</li>
+<li>Concordância entre sujeito e verbo.</li>
+<li>Uso de verbos regulares e irregulares.</li>
+</ul>
+</div>
+<button class="btn" onclick="location.reload()">Recomeçar atividade</button>
+</div>
+</section>
+</main>
+
+<div id="tipsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="tipsTitle" onclick="backdropClose(event,'tipsModal')">
+<div class="modal-box">
+<div class="modal-head">
+<h2 id="tipsTitle">Dicas — Tempos verbais</h2>
+<button class="close" onclick="closeModal('tipsModal')" aria-label="Fechar">×</button>
+</div>
+<div class="tip"><strong>Presente:</strong> indica uma ação que acontece no momento atual ou uma situação habitual.</div>
+<div class="tip"><strong>Futuro do presente:</strong> indica uma ação que ainda acontecerá.</div>
+<div class="tip"><strong>Pretérito perfeito:</strong> indica uma ação concluída no passado.</div>
+<div class="tip"><strong>Pretérito imperfeito:</strong> indica uma ação habitual, contínua ou que estava acontecendo no passado.</div>
+<p class="footer-note">Observe a forma do verbo e o sentido da frase. Nem sempre existe uma palavra que indique diretamente o tempo verbal.</p>
+</div>
+</div>
+
+<div id="howModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="howTitle" onclick="backdropClose(event,'howModal')">
+<div class="modal-box">
+<div class="modal-head">
+<h2 id="howTitle">Como funciona?</h2>
+<button class="close" onclick="closeModal('howModal')" aria-label="Fechar">×</button>
+</div>
+<p>As cartas formam pares por relações gramaticais. Procure identificar o que uma carta tem em comum com outra.</p>
+<div class="tip"><strong>1. Tempos verbais</strong><br>Uma frase se relaciona ao nome do tempo verbal correspondente.<br><span class="muted">Exemplo: “A equipe venceu.” ↔ “Pretérito perfeito”.</span></div>
+<div class="tip"><strong>2. Conjugação</strong><br>Uma forma verbal se relaciona a outra conjugação da mesma ação, com mudança de pessoa ou número.<br><span class="muted">Exemplo: “Eu faço.” ↔ “Nós fazemos.”</span></div>
+<div class="tip"><strong>3. Singular e plural</strong><br>Uma frase no singular se relaciona à sua versão no plural.<br><span class="muted">Exemplo: “O aluno escreveu.” ↔ “Os alunos escreveram.”</span></div>
+<div class="tip"><strong>4. Concordância</strong><br>Uma frase com erro se relaciona à mesma frase corrigida.<br><span class="muted">Exemplo: “Os atletas corre.” ↔ “Os atletas correm.”</span></div>
+<p class="footer-note">As cartas ficam embaralhadas. Vire duas por vez e observe se existe uma relação entre elas.</p>
+</div>
+</div>
+
+<script>
+const activities = {
+1:[
+{
+code:'A',
+title:'Transformação de tempos verbais',
+description:'Transforme as frases de acordo com o contexto e o tempo verbal solicitado.',
+topic:'Tempos verbais',
+tasks:[
+{type:'choice',prompt:'Transforme a frase para o pretérito perfeito.',sentence:'Os pesquisadores descobrem uma nova espécie.',options:['Os pesquisadores descobriram uma nova espécie.','Os pesquisadores descobrirão uma nova espécie.','Os pesquisadores descobriam uma nova espécie.'],answer:0},
+{type:'choice',prompt:'A frase deve indicar um hábito que acontecia no passado. Qual transformação mantém esse sentido?',sentence:'Lucas visita seus avós aos domingos.',options:['Lucas visitou seus avós aos domingos.','Lucas visitava seus avós aos domingos.','Lucas visitará seus avós aos domingos.'],answer:1},
+{type:'choice',prompt:'Transforme a frase para o futuro do presente.',sentence:'A equipe apresenta os resultados.',options:['A equipe apresentou os resultados.','A equipe apresentava os resultados.','A equipe apresentará os resultados.'],answer:2},
+{type:'choice',prompt:'Qual frase está no presente?',sentence:'Observe as três formas verbais.',options:['Os estudantes concluíram a pesquisa.','Os estudantes concluem a pesquisa.','Os estudantes concluirão a pesquisa.'],answer:1}
+]
+},
+{
+code:'B',
+title:'Correção de concordância verbal',
+description:'Analise a relação entre sujeito e verbo e corrija as frases.',
+topic:'Concordância verbal',
+tasks:[
+{type:'input',prompt:'Reescreva a frase corrigindo a concordância verbal.',sentence:'Os cientistas descobriu uma solução.',answer:'Os cientistas descobriram uma solução.'},
+{type:'input',prompt:'Ajuste o verbo para concordar com o sujeito.',sentence:'As pesquisadoras apresentou os resultados.',answer:'As pesquisadoras apresentaram os resultados.'},
+{type:'input',prompt:'Reescreva a frase com a concordância adequada.',sentence:'Nós vai participar da atividade.',answer:'Nós vamos participar da atividade.'},
+{type:'input',prompt:'Corrija a concordância entre o sujeito e o verbo.',sentence:'Os documentos chegou ao setor responsável.',answer:'Os documentos chegaram ao setor responsável.'}
+]
+}
+],
+2:[
+{
+code:'C',
+title:'Transformação de singular para plural',
+description:'Transforme as frases para o plural, ajustando os elementos necessários.',
+topic:'Singular e plural',
+tasks:[
+{type:'choice',prompt:'Qual alternativa apresenta a transformação correta para o plural?',sentence:'A menina brinca no parque.',options:['As meninas brincam no parque.','As meninas brinca no parque.','A menina brincam no parque.'],answer:0},
+{type:'input',prompt:'Transforme a frase para o plural, fazendo os ajustes necessários.',sentence:'O aluno escreveu a resposta.',answer:'Os alunos escreveram as respostas.'},
+{type:'input',prompt:'Passe a frase para o plural.',sentence:'A professora trouxe o material.',answer:'As professoras trouxeram os materiais.'}
+]
+},
+{
+code:'D',
+title:'Completar frases com a conjugação adequada',
+description:'Use o contexto para escolher as formas verbais que completam cada trecho.',
+topic:'Conjugação verbal em contexto',
+tasks:[
+{
+type:'selects',
+prompt:'Complete o trecho observando a sequência dos acontecimentos.',
+sentence:'“Ontem, nós ______ ao museu. Durante a visita, ______ uma exposição incrível. Amanhã, nós ______ para conhecer o restante.”',
+blanks:[
+{label:'Verbo ir',options:['fomos','iremos','vamos'],answer:'fomos'},
+{label:'Verbo ver',options:['vimos','veremos','vemos'],answer:'vimos'},
+{label:'Verbo voltar',options:['voltaremos','voltávamos','voltamos'],answer:'voltaremos'}
+]
+},
+{
+type:'selects',
+prompt:'Complete o trecho mantendo a concordância e o sentido do contexto.',
+sentence:'“Quando eu ______ estudante, ______ bastante para as avaliações. Hoje, meus irmãos também ______ com dedicação.”',
+blanks:[
+{label:'Verbo ser',options:['era','serei','sou'],answer:'era'},
+{label:'Verbo estudar',options:['estudarei','estudava','estudo'],answer:'estudava'},
+{label:'Verbo estudar',options:['estuda','estudam','estudou'],answer:'estudam'}
+]
+},
+{
+type:'selects',
+prompt:'Complete o trecho considerando a pessoa do discurso e a conjugação dos verbos.',
+sentence:'“Eu ______ a proposta e nós ______ uma solução. Depois, eles ______ o resultado ao grupo.”',
+blanks:[
+{label:'Verbo fazer',options:['fiz','fizemos','fizeram'],answer:'fiz'},
+{label:'Verbo encontrar',options:['encontrou','encontramos','encontraram'],answer:'encontramos'},
+{label:'Verbo dizer',options:['disse','dissemos','disseram'],answer:'disseram'}
+]
+}
+]
+}
+]
+};
+
+const reviews = {
+1:[
+{title:'Tempos verbais',text:'Os tempos verbais situam a ação em relação ao momento da fala. O presente pode indicar uma ação atual ou habitual; o futuro do presente indica uma ação posterior.'},
+{title:'Pretérito perfeito',text:'Indica uma ação concluída no passado. Exemplo: “A equipe venceu a partida.”'},
+{title:'Pretérito imperfeito',text:'Pode indicar hábito, continuidade ou uma situação em desenvolvimento no passado. Exemplo: “A equipe treinava todas as tardes.”'},
+{title:'Concordância verbal',text:'O verbo deve concordar com o sujeito em pessoa e número. Exemplo: “Os cientistas descobriram uma solução.”'}
+],
+2:[
+{title:'Singular e plural',text:'Ao passar uma frase para o plural, observe os artigos, substantivos, verbos e outros termos que precisam acompanhar a mudança. Exemplo: “O aluno escreveu” → “Os alunos escreveram”.'},
+{title:'Pessoa do discurso',text:'A conjugação muda conforme a pessoa: eu, tu, ele/ela, nós, vós, eles/elas. Exemplo: “Eu faço” → “Nós fazemos”.'},
+{title:'Verbos regulares e irregulares',text:'Verbos regulares mantêm o padrão de conjugação. Verbos irregulares apresentam alterações no radical ou nas terminações, como fazer (faço, fiz, fizeram), dizer (disse, disseram) e trazer (trouxe, trouxeram).'},
+{title:'Conjugação em contexto',text:'Para escolher a forma verbal, observe quem pratica a ação, quando ela acontece e como a frase está construída. O contexto ajuda a identificar a conjugação adequada.'}
+]
+};
+
+let currentStage=1,currentChallenge=0,currentTask=0;
+let stageStats={1:[],2:[]},hadError=false,locked=false;
+
+function showScreen(id){
+document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function startStage(stage){
+currentStage=stage;
+currentChallenge=0;
+currentTask=0;
+stageStats[stage]=[];
+hadError=false;
+showTask();
+showScreen('activity');
+}
+
+function getCurrent(){
+return activities[currentStage][currentChallenge];
+}
+
+function showTask(){
+const challenge=getCurrent();
+const task=challenge.tasks[currentTask];
+
+document.getElementById('stageTag').textContent='ETAPA '+currentStage;
+document.getElementById('challengeTag').textContent='DESAFIO '+challenge.code;
+document.getElementById('challengeTitle').textContent=challenge.title;
+document.getElementById('challengeDescription').textContent=challenge.description;
+document.getElementById('taskCounter').textContent=`Atividade ${currentTask+1} de ${challenge.tasks.length}`;
+document.getElementById('activityProgress').style.width=`${(currentTask/challenge.tasks.length)*100}%`;
+document.getElementById('feedback').className='feedback';
+document.getElementById('feedback').textContent='';
+document.getElementById('checkButton').classList.remove('hidden');
+document.getElementById('nextButton').classList.add('hidden');
+locked=false;
+
+let html=`<div class="question">${task.prompt}</div>`;
+
+if(task.sentence){
+html+=`<div class="sentence">${task.sentence}</div>`;
+}
+
+if(task.type==='choice'){
+html+=`<div class="options">${task.options.map((o,i)=>`<label class="option"><input type="radio" name="answer" value="${i}"><span>${o}</span></label>`).join('')}</div>`;
+}
+
+if(task.type==='input'){
+html+=`<label for="writtenAnswer"><strong>Sua versão:</strong></label><input id="writtenAnswer" class="field" type="text" autocomplete="off" placeholder="Digite a frase corrigida">`;
+}
+
+if(task.type==='selects'){
+html+=`<div class="options">${task.blanks.map((b,i)=>`<label><strong>${b.label}</strong><select class="field blank-select" data-index="${i}"><option value="">Selecione uma forma verbal</option>${b.options.map(o=>`<option value="${o}">${o}</option>`).join('')}</select></label>`).join('')}</div>`;
+}
+
+document.getElementById('taskArea').innerHTML=html;
+}
+
+function normalize(s){
+return s.toLocaleLowerCase('pt-BR')
+.normalize('NFD')
+.replace(/[\u0300-\u036f]/g,'')
+.replace(/[.,!?;:]/g,'')
+.replace(/\s+/g,' ')
+.trim();
+}
+
+function checkAnswer(){
+if(locked)return;
+
+const task=getCurrent().tasks[currentTask];
+let correct=false;
+
+if(task.type==='choice'){
+const selected=document.querySelector('input[name="answer"]:checked');
+if(!selected){
+showFeedback('Escolha uma opção para continuar.','bad');
+return;
+}
+correct=Number(selected.value)===task.answer;
+}
+
+if(task.type==='input'){
+const value=document.getElementById('writtenAnswer').value;
+if(!value.trim()){
+showFeedback('Escreva sua resposta para continuar.','bad');
+return;
+}
+correct=normalize(value)===normalize(task.answer);
+}
+
+if(task.type==='selects'){
+const values=[...document.querySelectorAll('.blank-select')].map(s=>s.value);
+if(values.some(v=>!v)){
+showFeedback('Complete todas as lacunas para continuar.','bad');
+return;
+}
+correct=values.every((v,i)=>v===task.blanks[i].answer);
+}
+
+if(correct){
+locked=true;
+stageStats[currentStage].push({
+challenge:getCurrent().code,
+task:currentTask+1,
+retry:hadError
+});
+showFeedback('Muito bem! Resposta correta.','good');
+document.getElementById('checkButton').classList.add('hidden');
+document.getElementById('nextButton').classList.remove('hidden');
+document.getElementById('activityProgress').style.width=`${((currentTask+1)/getCurrent().tasks.length)*100}%`;
+}else{
+hadError=true;
+showFeedback('Resposta incorreta. Tente novamente.','bad');
+}
+}
+
+function showFeedback(text,type){
+const f=document.getElementById('feedback');
+f.textContent=text;
+f.className=`feedback show ${type}`;
+}
+
+function nextTask(){
+const challenge=getCurrent();
+currentTask++;
+hadError=false;
+
+if(currentTask<challenge.tasks.length){
+showTask();
+return;
+}
+
+currentChallenge++;
+currentTask=0;
+
+if(currentChallenge<activities[currentStage].length){
+showTask();
+return;
+}
+
+showStageResult();
+}
+
+function showStageResult(){
+const all=stageStats[currentStage];
+const retried=all.filter(x=>x.retry).length;
+
+document.getElementById('resultStageTag').textContent=`ETAPA ${currentStage} CONCLUÍDA`;
+document.getElementById('resultTotal').textContent=all.length;
+document.getElementById('resultRetry').textContent=retried;
+
+document.getElementById('resultTopics').innerHTML=activities[currentStage].map(c=>`
+<div class="review-item">
+<strong>Desafio ${c.code} — ${c.title}</strong>
+<p>${c.topic}</p>
+</div>`).join('');
+
+showScreen('stageResult');
+}
+
+function goToReview(){
+document.getElementById('reviewStageTag').textContent=`REVISÃO DA ETAPA ${currentStage}`;
+
+document.getElementById('reviewContent').innerHTML=reviews[currentStage].map(r=>`
+<div class="review-item">
+<h3>${r.title}</h3>
+<p>${r.text}</p>
+</div>`).join('');
+
+document.getElementById('reviewContinue').textContent=
+currentStage===1?'Ir para a etapa 2':'Ir para o jogo da memória';
+
+showScreen('review');
+}
+
+function continueAfterReview(){
+if(currentStage===1){
+startStage(2);
+}else{
+startMemory();
+showScreen('memory');
+}
+}
+
+function openModal(id){
+document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id){
+document.getElementById(id).classList.remove('open');
+}
+
+function backdropClose(event,id){
+if(event.target.id===id)closeModal(id);
+}
+
+const pairs=[
+['a equipe venceu.','Pretérito perfeito'],
+['a equipe vencia.','Pretérito imperfeito'],
+['a equipe vence.','Presente'],
+['a equipe vencerá.','Futuro do presente'],
+['Eu faço.','Nós fazemos.'],
+['Eu trouxe.','Eles trouxeram.'],
+['Ela disse.','Elas disseram.'],
+['Ele tem.','Eles têm.'],
+['O aluno escreveu.','Os alunos escreveram.'],
+['A menina brinca.','As meninas brincam.'],
+['O professor explicou.','Os professores explicaram.'],
+['Os atletas corre.','Os atletas correm.'],
+['Nós vai participar.','Nós vamos participar.'],
+['As crianças brincou.','As crianças brincaram.']
+];
+
+let memoryCards=[],firstCard=null,secondCard=null;
+let memoryLock=false,matchedPairs=0;
+
+function startMemory(){
+restartMemory();
+}
+
+function restartMemory(){
+memoryCards=[];
+
+pairs.forEach((pair,index)=>{
+pair.forEach((text,side)=>{
+memoryCards.push({
+id:`${index}-${side}`,
+pair:index,
+text,
+matched:false,
+revealed:false
+});
+});
+});
+
+for(let i=memoryCards.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[memoryCards[i],memoryCards[j]]=[memoryCards[j],memoryCards[i]];
+}
+
+firstCard=null;
+secondCard=null;
+memoryLock=false;
+matchedPairs=0;
+
+document.getElementById('memoryMessage').textContent='Encontre as relações entre as cartas.';
+renderMemory();
+updateMemoryStatus();
+}
+
+function renderMemory(){
+document.getElementById('memoryGrid').innerHTML=memoryCards.map((c,i)=>`
+<button class="memory-card ${c.matched?'matched':c.revealed?'revealed':''}"
+data-index="${i}"
+onclick="flipCard(${i})"
+${c.matched?'disabled':''}>
+${c.revealed||c.matched?escapeHTML(c.text):'?'}
+</button>`).join('');
+}
+
+function escapeHTML(str){
+return str.replace(/[&<>"']/g,c=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c]));
+}
+
+function updateMemoryStatus(){
+document.getElementById('pairCounter').textContent=`Pares encontrados: ${matchedPairs} de 14`;
+}
+
+function flipCard(index){
+if(memoryLock)return;
+
+const card=memoryCards[index];
+if(card.matched||card.revealed)return;
+
+card.revealed=true;
+
+if(firstCard===null){
+firstCard=index;
+renderMemory();
+return;
+}
+
+secondCard=index;
+renderMemory();
+memoryLock=true;
+
+const a=memoryCards[firstCard];
+const b=memoryCards[secondCard];
+
+if(a.pair===b.pair){
+a.matched=true;
+b.matched=true;
+matchedPairs++;
+firstCard=null;
+secondCard=null;
+memoryLock=false;
+
+renderMemory();
+updateMemoryStatus();
+
+document.getElementById('memoryMessage').textContent='Par encontrado!';
+
+if(matchedPairs===14){
+document.getElementById('memoryMessage').textContent='Todos os pares foram encontrados.';
+setTimeout(()=>showScreen('conclusion'),850);
+}
+}else{
+document.getElementById('memoryMessage').textContent='Essas cartas não formam um par. Tente outra combinação.';
+
+setTimeout(()=>{
+a.revealed=false;
+b.revealed=false;
+firstCard=null;
+secondCard=null;
+memoryLock=false;
+renderMemory();
+document.getElementById('memoryMessage').textContent='Continue procurando as relações.';
+},1050);
+}
+}
+</script>
+</body>
+</html>
